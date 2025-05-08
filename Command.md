@@ -48,3 +48,38 @@ override fun onEnable()
     provider.getStructuredCommandRegistry().register(commandObject)
 }
 ```
+
+# 依存性の注入
+`ArgumentExecutorNode`においてオブジェクトを注入することができます。
+```kt:YourPlugin.kt
+override fun onEnable()
+{
+    // ConfigServiceを登録する
+    val provider = ServiceCollection(this)
+        .useStructuredCommand()
+        .addSingleton<ConfigService, ConfigServiceImpl>()
+        .build()
+    
+    val commandObject = StructuredCommandBuilder("game", provider)
+        .add("config")
+        {
+            it.add<ShowArgumentNode>()
+        }
+        .build()
+
+    provider.getStructuredCommandRegistry().register(commandObject)
+}
+```
+
+```kotlin:ShowArgumentNode.kt
+class ShowArgumentNode(
+    private val configService: ConfigService // コンストラクタに登録したインターフェースを宣言する
+) : ArgumentExecutorNode("show")
+{
+    override fun execute(sender: CommandSender, args: Array<out String>): Boolean
+    {
+        sender.sendMessage(configService.getConfigMap())
+        return true
+    }
+}
+```
